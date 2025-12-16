@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discrete Math Baccarat</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .container {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 20px;
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            flex: 1;
+            margin: 0 10px;
+        }
+        .betting { text-align: center; }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        button:hover { background: #45a049; }
+        .cards {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: white;
+            color: black;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        .score {
+            text-align: center;
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+        .result {
+            text-align: center;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+        .math-fact {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Discrete Math Baccarat</h1>
+    <p style="text-align:center; max-width:800px;">
+        Bet on Graph Theory (Player), Combinatorics (Banker), or Logic (Tie).
+        Scores use modulo 10 arithmetic — a discrete math concept.
+    </p>
+
+    <div class="container">
+        <div class="section betting">
+            <h2>Place Your Bet</h2>
+            <button id="bet-graph">Bet on Graph Theory</button>
+            <button id="bet-combinatorics">Bet on Combinatorics</button>
+            <button id="bet-logic">Bet on Logic</button><br>
+            <button id="deal">Deal Cards</button>
+            <div id="bet-display"></div>
+        </div>
+
+        <div class="section">
+            <h2>Graph Theory (Player)</h2>
+            <div class="cards" id="player-cards"></div>
+            <div class="score" id="player-score">Score: 0</div>
+        </div>
+
+        <div class="section">
+            <h2>Combinatorics (Banker)</h2>
+            <div class="cards" id="banker-cards"></div>
+            <div class="score" id="banker-score">Score: 0</div>
+        </div>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <div class="math-fact">
+        <h3>Discrete Math Fact</h3>
+        <p id="fact"></p>
+    </div>
+
+<script>
+    const suits = ['♠','♥','♦','♣'];
+    const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    let deck = [];
+    let playerCards = [];
+    let bankerCards = [];
+    let playerScore = 0;
+    let bankerScore = 0;
+    let bet = null;
+
+    const facts = [
+        'Graph Theory studies vertices and edges.',
+        'Combinatorics focuses on counting methods.',
+        'Logic uses rules to derive conclusions.',
+        'Modulo arithmetic keeps numbers bounded.',
+        'A deck of cards is a finite set.'
+    ];
+
+    function initDeck() {
+        deck = [];
+        for (let s of suits)
+            for (let r of ranks)
+                deck.push({rank:r, suit:s});
+        shuffle(deck);
+    }
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
+
+    function getValue(card) {
+        if (card.rank === 'A') return 1;
+        if (['10','J','Q','K'].includes(card.rank)) return 0;
+        return Number(card.rank);
+    }
+
+    function calculateScore(cards) {
+        return cards.reduce((sum,c)=>sum+getValue(c),0) % 10;
+    }
+
+    function updateDisplay() {
+        document.getElementById('player-cards').innerHTML =
+            playerCards.map(c=>`<div class="card">${c.rank}${c.suit}</div>`).join('');
+        document.getElementById('banker-cards').innerHTML =
+            bankerCards.map(c=>`<div class="card">${c.rank}${c.suit}</div>`).join('');
+
+        playerScore = calculateScore(playerCards);
+        bankerScore = calculateScore(bankerCards);
+
+        document.getElementById('player-score').textContent = `Score: ${playerScore}`;
+        document.getElementById('banker-score').textContent = `Score: ${bankerScore}`;
+    }
+
+    function getWinner() {
+        if (playerScore > bankerScore) return 'graph';
+        if (bankerScore > playerScore) return 'combinatorics';
+        return 'logic';
+    }
+
+    document.getElementById('bet-graph').onclick = () => {
+        bet = 'graph';
+        document.getElementById('bet-display').textContent = 'Bet: Graph Theory';
+    };
+    document.getElementById('bet-combinatorics').onclick = () => {
+        bet = 'combinatorics';
+        document.getElementById('bet-display').textContent = 'Bet: Combinatorics';
+    };
+    document.getElementById('bet-logic').onclick = () => {
+        bet = 'logic';
+        document.getElementById('bet-display').textContent = 'Bet: Logic';
+    };
+
+    document.getElementById('deal').onclick = () => {
+        if (!bet) return alert('Place a bet first');
+        initDeck();
+        playerCards = [deck.pop(), deck.pop()];
+        bankerCards = [deck.pop(), deck.pop()];
+        updateDisplay();
+
+        setTimeout(()=>{
+            const winner = getWinner();
+            document.getElementById('result').textContent =
+                winner === bet ? 'You WIN!' : 'You LOSE!';
+            document.getElementById('fact').textContent =
+                facts[Math.floor(Math.random()*facts.length)];
+        },1000);
+    };
+</script>
+</body>
+</html>
